@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	pveritas "gno.land/p/ayoseun/veritas"
+	pveritas "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/ufmt/v0"
 )
@@ -17,7 +17,7 @@ func Render(path string) string {
 		idStr := strings.TrimPrefix(trimmed, "market/")
 		id, err := strconv.ParseUint(idStr, 10, 64)
 		if err != nil {
-			return "# Veritas Markets\n\nInvalid market ID.\n\n[Back to Markets](/r/ayoseun/veritas_market)"
+			return "# Veritas Markets\n\nInvalid market ID.\n\n[Back to Markets](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market)"
 		}
 		return renderMarketDetail(id)
 	}
@@ -27,7 +27,7 @@ func Render(path string) string {
 func renderMarketList() string {
 	var sb strings.Builder
 	sb.WriteString("# Veritas Prediction Markets\n\n")
-	sb.WriteString("Binary prediction markets settled trustlessly by [Veritas Optimistic Oracle](/r/ayoseun/veritas).\n\n")
+	sb.WriteString("Binary prediction markets settled trustlessly by [Veritas Optimistic Oracle](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas).\n\n")
 
 	createURL := txlink.NewLink("CreateMarket").
 		AddArgs("question", "Will BTC close above $100k?", "oracleClaim", "BTC closed above $100k on Dec 15", "closeBlocks", "50").
@@ -56,7 +56,7 @@ func renderMarketList() string {
 		}
 
 		sb.WriteString(ufmt.Sprintf(
-			"| #%d | **%s** | %s | %s | %s | [Trade / Settle](/r/ayoseun/veritas_market:market/%d) |\n",
+			"| #%d | **%s** | %s | %s | %s | [Trade / Settle](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market:market/%d) |\n",
 			m.ID,
 			status,
 			m.Question,
@@ -73,7 +73,7 @@ func renderMarketList() string {
 func renderMarketDetail(id uint64) string {
 	m, ok := getMarketMutable(id)
 	if !ok {
-		return ufmt.Sprintf("# Market #%d Not Found\n\n[Back to Markets](/r/ayoseun/veritas_market)", id)
+		return ufmt.Sprintf("# Market #%d Not Found\n\n[Back to Markets](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market)", id)
 	}
 
 	var sb strings.Builder
@@ -89,7 +89,7 @@ func renderMarketDetail(id uint64) string {
 	sb.WriteString(ufmt.Sprintf("| Close Height | %d (Current: %d) |\n", m.CloseHeight, height))
 
 	if m.AssertionID > 0 {
-		sb.WriteString(ufmt.Sprintf("| Linked Veritas Assertion | [#%d](/r/ayoseun/veritas:assertion/%d) |\n", m.AssertionID, m.AssertionID))
+		sb.WriteString(ufmt.Sprintf("| Linked Veritas Assertion | [#%d](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas:assertion/%d) |\n", m.AssertionID, m.AssertionID))
 	}
 	if m.Resolved {
 		outcome := "NO"
@@ -113,6 +113,6 @@ func renderMarketDetail(id uint64) string {
 		sb.WriteString(ufmt.Sprintf("- [Claim Winning Payout](%s)\n", claimURL))
 	}
 
-	sb.WriteString("\n[← Back to Markets](/r/ayoseun/veritas_market)\n")
+	sb.WriteString("\n[← Back to Markets](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market)\n")
 	return sb.String()
 }

@@ -1,5 +1,5 @@
 // Package veritas_market is a composable Binary Prediction Market realm
-// powered by the Veritas Optimistic Oracle (gno.land/r/ayoseun/veritas).
+// powered by the Veritas Optimistic Oracle (gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas).
 //
 // It demonstrates how any Gno.land protocol can import Veritas for trustless,
 // bond-backed outcome resolution without building its own oracle.
@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"strings"
 
-	pveritas "gno.land/p/ayoseun/veritas"
+	pveritas "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/seqid/v0"
-	"gno.land/r/ayoseun/veritas"
+	"gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 )
 
 // Market represents a binary prediction market settled by a Veritas assertion.

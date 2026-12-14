@@ -7,14 +7,14 @@ import (
 	"strings"
 	"testing"
 
-	pveritas "gno.land/p/ayoseun/veritas"
+	pveritas "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	"gno.land/p/nt/urequire/v0"
 )
 
 func TestAssertAndSettleHappyPath(cur realm, t *testing.T) {
-	pkgAddr := chain.PackageAddress("gno.land/r/ayoseun/veritas")
+	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
 	testing.IssueCoins(pkgAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
 	proposer := testutils.TestAddress("proposer1")
@@ -54,7 +54,7 @@ func TestAssertAndSettleHappyPath(cur realm, t *testing.T) {
 }
 
 func TestDisputeAndArbiterResolution_DisputerWins(cur realm, t *testing.T) {
-	pkgAddr := chain.PackageAddress("gno.land/r/ayoseun/veritas")
+	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
 	testing.IssueCoins(pkgAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
 	proposer := testutils.TestAddress("proposer2")
@@ -95,7 +95,7 @@ func TestDisputeAndArbiterResolution_DisputerWins(cur realm, t *testing.T) {
 }
 
 func TestDisputeAndArbiterResolution_ProposerWins(cur realm, t *testing.T) {
-	pkgAddr := chain.PackageAddress("gno.land/r/ayoseun/veritas")
+	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
 	testing.IssueCoins(pkgAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
 	proposer := testutils.TestAddress("proposer3")

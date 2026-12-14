@@ -2,7 +2,7 @@
 
 **Veritas** is a native, bond-backed Optimistic Oracle for Gno.land (`gnoland-1`). Any user or protocol can assert a factual claim by locking a `ugnot` bond. If no challenger disputes the claim within the liveness window, it settles as canonical on-chain truth. If disputed with a matching bond, an arbiter panel resolves the dispute and awards both bonds to the truthful party.
 
-Veritas also ships with **Veritas Markets** (`gno.land/r/ayoseun/veritas_market`), a composable binary prediction market realm that imports Veritas directly to demonstrate trustless cross-realm settlement.
+Veritas also ships with **Veritas Markets** (`gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market`), a composable binary prediction market realm that imports Veritas directly to demonstrate trustless cross-realm settlement.
 
 ---
 
@@ -10,9 +10,9 @@ Veritas also ships with **Veritas Markets** (`gno.land/r/ayoseun/veritas_market`
 
 | Module | Path | Role |
 |---|---|---|
-| Pure Package | `gno.land/p/ayoseun/veritas` | Shared `Assertion` & `Status` types, claim/liveness validation, `FormatUgnot` & `OutcomeBadge` helpers |
-| Core Oracle Realm | `gno.land/r/ayoseun/veritas` | Bond custody, `AssertTruth`, `DisputeAssertion`, `SettleAssertion`, `ResolveDispute`, `GetTruth(id)`, and `gnoweb` `Render()` dashboard |
-| Consumer Demo Realm | `gno.land/r/ayoseun/veritas_market` | Binary prediction market (`CreateMarket`, `BetYes`, `BetNo`, `LinkAssertion`, `FinalizeMarket`, `ClaimPayout`) settled via `veritas.GetTruth()` |
+| Pure Package | `gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas` | Shared `Assertion` & `Status` types, claim/liveness validation, `FormatUgnot` & `OutcomeBadge` helpers |
+| Core Oracle Realm | `gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas` | Bond custody, `AssertTruth`, `DisputeAssertion`, `SettleAssertion`, `ResolveDispute`, `GetTruth(id)`, and `gnoweb` `Render()` dashboard |
+| Consumer Demo Realm | `gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market` | Binary prediction market (`CreateMarket`, `BetYes`, `BetNo`, `LinkAssertion`, `FinalizeMarket`, `ClaimPayout`) settled via `veritas.GetTruth()` |
 
 ---
 
@@ -34,10 +34,10 @@ AssertTruth(claim, livenessBlocks) + bond (ugnot)
 
 ## Composable Integration (For Other Realms)
 
-Any Gno realm can import `gno.land/r/ayoseun/veritas` and query finalized truth in one line:
+Any Gno realm can import `gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas` and query finalized truth in one line:
 
 ```go
-import "gno.land/r/ayoseun/veritas"
+import "gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 
 settled, outcome := veritas.GetTruth(assertionID)
 if settled && outcome {
@@ -68,9 +68,9 @@ gnodev -root-dir "$HOME/.gno/gno-src" ./p/veritas ./r/veritas ./r/veritas_market
 
 ```bash
 # Testnet (replace <TESTNET_RPC> and <TESTNET_CHAIN_ID> from docs.gno.land/resources/gnoland-networks)
-gnokey maketx addpkg --pkgpath "gno.land/p/ayoseun/veritas" --pkgdir "./p/veritas" --gas-fee 1000000ugnot --gas-wanted 5000000 --chainid <TESTNET_CHAIN_ID> --remote <TESTNET_RPC> <KEY_NAME>
-gnokey maketx addpkg --pkgpath "gno.land/r/ayoseun/veritas" --pkgdir "./r/veritas" --gas-fee 1000000ugnot --gas-wanted 5000000 --chainid <TESTNET_CHAIN_ID> --remote <TESTNET_RPC> <KEY_NAME>
-gnokey maketx addpkg --pkgpath "gno.land/r/ayoseun/veritas_market" --pkgdir "./r/veritas_market" --gas-fee 1000000ugnot --gas-wanted 5000000 --chainid <TESTNET_CHAIN_ID> --remote <TESTNET_RPC> <KEY_NAME>
+gnokey maketx addpkg --pkgpath "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas" --pkgdir "./p/veritas" --gas-fee 1000000ugnot --gas-wanted 5000000 --chainid <TESTNET_CHAIN_ID> --remote <TESTNET_RPC> <KEY_NAME>
+gnokey maketx addpkg --pkgpath "gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas" --pkgdir "./r/veritas" --gas-fee 1000000ugnot --gas-wanted 5000000 --chainid <TESTNET_CHAIN_ID> --remote <TESTNET_RPC> <KEY_NAME>
+gnokey maketx addpkg --pkgpath "gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market" --pkgdir "./r/veritas_market" --gas-fee 1000000ugnot --gas-wanted 5000000 --chainid <TESTNET_CHAIN_ID> --remote <TESTNET_RPC> <KEY_NAME>
 ```
 
 For **Mainnet (`gnoland-1`)**, use the exact same deployer key with `--chainid gnoland-1 --remote https://rpc.gno.land:443`.
@@ -79,8 +79,8 @@ For **Mainnet (`gnoland-1`)**, use the exact same deployer key with `--chainid g
 
 ```bash
 # Propose an assertion with a 1 GNOT bond and 100-block liveness window
-gnokey maketx call --pkgpath "gno.land/r/ayoseun/veritas" --func "AssertTruth" --args "Gno mainnet launched" --args "100" --send "1000000ugnot" --gas-fee 1000000ugnot --gas-wanted 3000000 --chainid <CHAIN_ID> --remote <RPC> <KEY_NAME>
+gnokey maketx call --pkgpath "gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas" --func "AssertTruth" --args "Gno mainnet launched" --args "100" --send "1000000ugnot" --gas-fee 1000000ugnot --gas-wanted 3000000 --chainid <CHAIN_ID> --remote <RPC> <KEY_NAME>
 
 # Settle an undisputed assertion after liveness expires
-gnokey maketx call --pkgpath "gno.land/r/ayoseun/veritas" --func "SettleAssertion" --args "1" --gas-fee 1000000ugnot --gas-wanted 3000000 --chainid <CHAIN_ID> --remote <RPC> <KEY_NAME>
+gnokey maketx call --pkgpath "gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas" --func "SettleAssertion" --args "1" --gas-fee 1000000ugnot --gas-wanted 3000000 --chainid <CHAIN_ID> --remote <RPC> <KEY_NAME>
 ```

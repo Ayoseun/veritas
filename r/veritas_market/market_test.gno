@@ -9,12 +9,12 @@ import (
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	"gno.land/p/nt/urequire/v0"
-	"gno.land/r/ayoseun/veritas"
+	"gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 )
 
 func TestEndToEndMarketSettledByVeritas(cur realm, t *testing.T) {
-	oracleAddr := chain.PackageAddress("gno.land/r/ayoseun/veritas")
-	marketAddr := chain.PackageAddress("gno.land/r/ayoseun/veritas_market")
+	oracleAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
+	marketAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market")
 	testing.IssueCoins(oracleAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 	testing.IssueCoins(marketAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 

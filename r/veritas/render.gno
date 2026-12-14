@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/ayoseun/veritas"
+	"gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/ufmt/v0"
 )
@@ -21,7 +21,7 @@ func Render(path string) string {
 		idStr := strings.TrimPrefix(trimmed, "assertion/")
 		id, err := strconv.ParseUint(idStr, 10, 64)
 		if err != nil {
-			return "# Veritas Oracle\n\nInvalid assertion ID.\n\n[Back to Dashboard](/r/ayoseun/veritas)"
+			return "# Veritas Oracle\n\nInvalid assertion ID.\n\n[Back to Dashboard](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas)"
 		}
 		return renderAssertionDetail(id)
 	}
@@ -32,7 +32,7 @@ func renderDashboard() string {
 	var sb strings.Builder
 
 	sb.WriteString("# Veritas — Optimistic Oracle & Bonded Truth Layer\n\n")
-	sb.WriteString("Trustless, bond-backed factual truth for Gno.land. Any realm can import `gno.land/r/ayoseun/veritas` and call `GetTruth(id)`.\n\n")
+	sb.WriteString("Trustless, bond-backed factual truth for Gno.land. Any realm can import `gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas` and call `GetTruth(id)`.\n\n")
 
 	sb.WriteString("## Protocol Metrics\n\n")
 	sb.WriteString("| Metric | Value |\n")
@@ -73,7 +73,7 @@ func renderDashboard() string {
 			claimPreview = claimPreview[:61] + "..."
 		}
 		sb.WriteString(ufmt.Sprintf(
-			"| #%d | **%s** | %s | %s | %s | [Inspect](/r/ayoseun/veritas:assertion/%d) |\n",
+			"| #%d | **%s** | %s | %s | %s | [Inspect](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas:assertion/%d) |\n",
 			a.ID,
 			veritas.OutcomeBadge(a),
 			claimPreview,
@@ -91,7 +91,7 @@ func renderDashboard() string {
 func renderAssertionDetail(id uint64) string {
 	a, ok := getAssertionMutable(id)
 	if !ok {
-		return ufmt.Sprintf("# Assertion #%d Not Found\n\n[Back to Dashboard](/r/ayoseun/veritas)", id)
+		return ufmt.Sprintf("# Assertion #%d Not Found\n\n[Back to Dashboard](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas)", id)
 	}
 
 	var sb strings.Builder
@@ -156,6 +156,6 @@ func renderAssertionDetail(id uint64) string {
 		sb.WriteString("*This assertion is finalized.*\n")
 	}
 
-	sb.WriteString("\n[← Back to Dashboard](/r/ayoseun/veritas)\n")
+	sb.WriteString("\n[← Back to Dashboard](/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas)\n")
 	return sb.String()
 }

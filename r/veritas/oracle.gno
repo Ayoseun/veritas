@@ -13,7 +13,7 @@ import (
 	"chain/runtime/unsafe"
 	"strconv"
 
-	"gno.land/p/ayoseun/veritas"
+	"gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/seqid/v0"
 )
@@ -241,7 +241,7 @@ func ResolveDispute(cur realm, id uint64, outcome bool) {
 // --- Public Read / Composable Query API ---
 
 // GetTruth returns whether an assertion has settled and its boolean outcome.
-// Consumer realms can import gno.land/r/ayoseun/veritas and query this directly.
+// Consumer realms can import gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas and query this directly.
 func GetTruth(id uint64) (settled bool, outcome bool) {
 	a, ok := getAssertionMutable(id)
 	if !ok || a.Status != veritas.StatusSettled {
