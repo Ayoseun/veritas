@@ -17,6 +17,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { MarketTerminal } from "./components/MarketTerminal";
 import {
   DEPLOYER_ADDR,
   MARKET_PKG,
@@ -71,6 +72,7 @@ export function App() {
   });
   const [assertions, setAssertions] = useState<AssertionItem[]>([]);
   const [markets, setMarkets] = useState<MarketItem[]>([]);
+  const [selectedMarketId, setSelectedMarketId] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [oracleFilter, setOracleFilter] = useState<"ALL" | "OPEN" | "DISPUTED" | "SETTLED">("ALL");
 
@@ -180,6 +182,26 @@ export function App() {
     () => markets.reduce((acc, m) => acc + m.yesPoolUgnot + m.noPoolUgnot, 0),
     [markets]
   );
+
+  const previewMarket: MarketItem = useMemo(
+    () => ({
+      id: 1,
+      status: "OPEN",
+      question: "Will Gno.land Gnome Tavern ship 100+ mainnet builds?",
+      oracleClaim: "Gno.land Gnome Tavern shipped 100+ mainnet builds by Dec 18, 2026",
+      yesPoolDisplay: "14.50 GNOT",
+      noPoolDisplay: "6.50 GNOT",
+      yesPoolUgnot: 14_500_000,
+      noPoolUgnot: 6_500_000,
+      closeHeight: blockHeight > 0 ? blockHeight + 5000 : 1870000,
+    }),
+    [blockHeight]
+  );
+
+  const activeTerminalMarket = useMemo(() => {
+    if (markets.length === 0) return previewMarket;
+    return markets.find((m) => m.id === selectedMarketId) ?? markets[0];
+  }, [markets, selectedMarketId, previewMarket]);
 
   const filteredAssertions = useMemo(() => {
     if (oracleFilter === "ALL") return assertions;
@@ -306,6 +328,20 @@ export function App() {
               </div>
             </div>
 
+            <MarketTerminal
+              market={activeTerminalMarket}
+              isPreview={markets.length === 0}
+              blockHeight={blockHeight}
+              minBondDisplay={metrics.minBond}
+              onExecuteCall={runOrShowCli}
+              onCreateMarket={() => {
+                setNewQuestion(previewMarket.question);
+                setNewOracleClaim(previewMarket.oracleClaim);
+                setNewCloseBlocks("5000");
+                setModal({ type: "create_market" });
+              }}
+            />
+
             {markets.length === 0 ? (
               <div className="card" style={{ alignItems: "center", textAlign: "center", padding: "48px 24px" }}>
                 <TrendingUp size={34} color="#10b981" />
@@ -327,7 +363,16 @@ export function App() {
                   const blocksLeft = m.closeHeight > 0 ? Math.max(0, m.closeHeight - blockHeight) : 0;
 
                   return (
-                    <article className="card" key={m.id}>
+                    <article
+                      className="card"
+                      key={m.id}
+                      onClick={() => setSelectedMarketId(m.id)}
+                      style={{
+                        cursor: "pointer",
+                        borderColor:
+                          activeTerminalMarket.id === m.id ? "rgba(16, 185, 129, 0.45)" : undefined,
+                      }}
+                    >
                       <div className="card-header">
                         <span
                           className={`badge ${
