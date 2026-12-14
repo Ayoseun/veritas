@@ -1,4 +1,4 @@
-package veritas
+package alethia
 
 import (
 	"chain"
@@ -7,20 +7,20 @@ import (
 	"strings"
 	"testing"
 
-	pveritas "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
+	palethia "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia"
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	"gno.land/p/nt/urequire/v0"
 )
 
 func TestAssertAndSettleHappyPath(cur realm, t *testing.T) {
-	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
+	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia")
 	testing.IssueCoins(pkgAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
 	proposer := testutils.TestAddress("proposer1")
 	arb := testutils.TestAddress("arbiter1")
 	arbiter = arb
-	minBond = pveritas.DefaultMinBond
+	minBond = palethia.DefaultMinBond
 
 	bond := chain.NewCoins(chain.NewCoin("ugnot", 2_000_000))
 	testing.SetRealm(testing.NewUserRealm(proposer))
@@ -31,7 +31,7 @@ func TestAssertAndSettleHappyPath(cur realm, t *testing.T) {
 
 	a, ok := GetAssertion(id)
 	urequire.True(t, ok)
-	uassert.Equal(t, uint8(pveritas.StatusOpen), uint8(a.Status))
+	uassert.Equal(t, uint8(palethia.StatusOpen), uint8(a.Status))
 	uassert.Equal(t, int64(2_000_000), a.Bond)
 
 	settled, _ := GetTruth(id)
@@ -54,7 +54,7 @@ func TestAssertAndSettleHappyPath(cur realm, t *testing.T) {
 }
 
 func TestDisputeAndArbiterResolution_DisputerWins(cur realm, t *testing.T) {
-	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
+	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia")
 	testing.IssueCoins(pkgAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
 	proposer := testutils.TestAddress("proposer2")
@@ -78,7 +78,7 @@ func TestDisputeAndArbiterResolution_DisputerWins(cur realm, t *testing.T) {
 
 	a, ok := GetAssertion(id)
 	urequire.True(t, ok)
-	uassert.Equal(t, uint8(pveritas.StatusDisputed), uint8(a.Status))
+	uassert.Equal(t, uint8(palethia.StatusDisputed), uint8(a.Status))
 	uassert.Equal(t, disputer, a.Disputer)
 
 	// Arbiter resolves as FALSE -> disputer wins both bonds (3,000,000 ugnot)
@@ -95,7 +95,7 @@ func TestDisputeAndArbiterResolution_DisputerWins(cur realm, t *testing.T) {
 }
 
 func TestDisputeAndArbiterResolution_ProposerWins(cur realm, t *testing.T) {
-	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
+	pkgAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia")
 	testing.IssueCoins(pkgAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
 	proposer := testutils.TestAddress("proposer3")
@@ -135,7 +135,7 @@ func TestEarlySettlePanics(cur realm, t *testing.T) {
 	testing.SkipHeights(10) // still 30 blocks left
 	testing.SetOriginSend(nil)
 
-	uassert.AbortsWithMessage(t, cur, pveritas.ErrLivenessActive.Error(), func() {
+	uassert.AbortsWithMessage(t, cur, palethia.ErrLivenessActive.Error(), func() {
 		SettleAssertion(cross(cur), id)
 	})
 
@@ -144,7 +144,7 @@ func TestEarlySettlePanics(cur realm, t *testing.T) {
 
 func TestRenderDashboardAndDetail(cur realm, t *testing.T) {
 	out := Render("")
-	uassert.True(t, strings.Contains(out, "Veritas"))
+	uassert.True(t, strings.Contains(out, "Alethia"))
 	uassert.True(t, strings.Contains(out, "Protocol Metrics"))
 
 	detail := Render("assertion/1")

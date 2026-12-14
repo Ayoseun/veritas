@@ -1,9 +1,9 @@
-// Package veritas_market is a composable Binary Prediction Market realm
-// powered by the Veritas Optimistic Oracle (gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas).
+// Package alethia_market is a composable Binary Prediction Market realm
+// powered by the Alethia Optimistic Oracle (gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia).
 //
-// It demonstrates how any Gno.land protocol can import Veritas for trustless,
+// It demonstrates how any Gno.land protocol can import Alethia for trustless,
 // bond-backed outcome resolution without building its own oracle.
-package veritas_market
+package alethia_market
 
 import (
 	"chain"
@@ -13,13 +13,13 @@ import (
 	"strconv"
 	"strings"
 
-	pveritas "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
+	palethia "gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/nt/seqid/v0"
-	"gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
+	"gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia"
 )
 
-// Market represents a binary prediction market settled by a Veritas assertion.
+// Market represents a binary prediction market settled by a Alethia assertion.
 type Market struct {
 	ID          uint64
 	Question    string
@@ -49,16 +49,16 @@ func init(cur realm) {
 }
 
 // CreateMarket opens a new binary prediction market whose outcome will be resolved
-// by a matching claim on the Veritas Optimistic Oracle.
+// by a matching claim on the Alethia Optimistic Oracle.
 func CreateMarket(cur realm, question string, oracleClaim string, closeBlocks int64) uint64 {
 	if len(strings.TrimSpace(question)) == 0 {
-		panic("veritas_market: question cannot be empty")
+		panic("alethia_market: question cannot be empty")
 	}
-	if err := pveritas.ValidateClaim(oracleClaim); err != nil {
+	if err := palethia.ValidateClaim(oracleClaim); err != nil {
 		panic(err)
 	}
 	if closeBlocks <= 0 {
-		panic("veritas_market: closeBlocks must be positive")
+		panic("alethia_market: closeBlocks must be positive")
 	}
 
 	id := uint64(marketSeq.Next())
@@ -90,18 +90,18 @@ func BetNo(cur realm, marketID uint64) {
 func placeBet(cur realm, marketID uint64, isYes bool) {
 	m, ok := getMarketMutable(marketID)
 	if !ok {
-		panic("veritas_market: market not found")
+		panic("alethia_market: market not found")
 	}
 	if m.Resolved {
-		panic("veritas_market: market already resolved")
+		panic("alethia_market: market already resolved")
 	}
 	if runtime.ChainHeight() >= m.CloseHeight {
-		panic("veritas_market: betting closed")
+		panic("alethia_market: betting closed")
 	}
 
 	amt := unsafe.OriginSend().AmountOf("ugnot")
 	if amt <= 0 {
-		panic("veritas_market: must attach positive ugnot")
+		panic("alethia_market: must attach positive ugnot")
 	}
 
 	bettor := cur.Previous().Address()
@@ -125,25 +125,25 @@ func placeBet(cur realm, marketID uint64, isYes bool) {
 	chain.Emit("BetPlaced", "marketID", strconv.FormatUint(marketID, 10), "bettor", bettor.String(), "side", side, "amount", strconv.FormatInt(amt, 10))
 }
 
-// LinkAssertion binds a Veritas assertion ID to this market, verifying the claim matches.
+// LinkAssertion binds a Alethia assertion ID to this market, verifying the claim matches.
 func LinkAssertion(cur realm, marketID uint64, assertionID uint64) {
 	m, ok := getMarketMutable(marketID)
 	if !ok {
-		panic("veritas_market: market not found")
+		panic("alethia_market: market not found")
 	}
 	if m.Resolved {
-		panic("veritas_market: market already resolved")
+		panic("alethia_market: market already resolved")
 	}
 	if runtime.ChainHeight() < m.CloseHeight {
-		panic("veritas_market: cannot link assertion before market closes")
+		panic("alethia_market: cannot link assertion before market closes")
 	}
 
-	a, exists := veritas.GetAssertion(assertionID)
+	a, exists := alethia.GetAssertion(assertionID)
 	if !exists {
-		panic("veritas_market: veritas assertion not found")
+		panic("alethia_market: alethia assertion not found")
 	}
 	if a.Claim != m.OracleClaim {
-		panic("veritas_market: assertion claim does not match market oracleClaim")
+		panic("alethia_market: assertion claim does not match market oracleClaim")
 	}
 
 	m.AssertionID = assertionID
@@ -151,22 +151,22 @@ func LinkAssertion(cur realm, marketID uint64, assertionID uint64) {
 	chain.Emit("AssertionLinked", "marketID", strconv.FormatUint(marketID, 10), "assertionID", strconv.FormatUint(assertionID, 10))
 }
 
-// FinalizeMarket queries Veritas (veritas.GetTruth) and resolves the market once settled.
+// FinalizeMarket queries Alethia (alethia.GetTruth) and resolves the market once settled.
 func FinalizeMarket(cur realm, marketID uint64) bool {
 	m, ok := getMarketMutable(marketID)
 	if !ok {
-		panic("veritas_market: market not found")
+		panic("alethia_market: market not found")
 	}
 	if m.Resolved {
 		return m.Outcome
 	}
 	if m.AssertionID == 0 {
-		panic("veritas_market: no veritas assertion linked")
+		panic("alethia_market: no alethia assertion linked")
 	}
 
-	settled, outcome := veritas.GetTruth(m.AssertionID)
+	settled, outcome := alethia.GetTruth(m.AssertionID)
 	if !settled {
-		panic("veritas_market: linked assertion not yet settled")
+		panic("alethia_market: linked assertion not yet settled")
 	}
 
 	m.Resolved = true
@@ -181,16 +181,16 @@ func FinalizeMarket(cur realm, marketID uint64) bool {
 func ClaimPayout(cur realm, marketID uint64) int64 {
 	m, ok := getMarketMutable(marketID)
 	if !ok {
-		panic("veritas_market: market not found")
+		panic("alethia_market: market not found")
 	}
 	if !m.Resolved {
-		panic("veritas_market: market not yet resolved")
+		panic("alethia_market: market not yet resolved")
 	}
 
 	caller := cur.Previous().Address()
 	key := betKey(marketID, caller)
 	if val := claimed.Get(key); val != nil && val.(bool) {
-		panic("veritas_market: payout already claimed")
+		panic("alethia_market: payout already claimed")
 	}
 
 	var userStake, winningPool int64
@@ -203,7 +203,7 @@ func ClaimPayout(cur realm, marketID uint64) int64 {
 	}
 
 	if userStake <= 0 || winningPool <= 0 {
-		panic("veritas_market: no winning stake to claim")
+		panic("alethia_market: no winning stake to claim")
 	}
 
 	totalPool := m.YesPool + m.NoPool

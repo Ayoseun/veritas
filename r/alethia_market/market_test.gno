@@ -1,4 +1,4 @@
-package veritas_market
+package alethia_market
 
 import (
 	"chain"
@@ -9,12 +9,12 @@ import (
 	"gno.land/p/nt/testutils/v0"
 	"gno.land/p/nt/uassert/v0"
 	"gno.land/p/nt/urequire/v0"
-	"gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas"
+	"gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia"
 )
 
-func TestEndToEndMarketSettledByVeritas(cur realm, t *testing.T) {
-	oracleAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas")
-	marketAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/veritas_market")
+func TestEndToEndMarketSettledByAlethia(cur realm, t *testing.T) {
+	oracleAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia")
+	marketAddr := chain.PackageAddress("gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia_market")
 	testing.IssueCoins(oracleAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 	testing.IssueCoins(marketAddr, chain.NewCoins(chain.NewCoin("ugnot", 100_000_000)))
 
@@ -41,21 +41,21 @@ func TestEndToEndMarketSettledByVeritas(cur realm, t *testing.T) {
 	// 3. Advance past market close height
 	testing.SkipHeights(15)
 
-	// 4. Proposer submits matching claim to Veritas Optimistic Oracle
+	// 4. Proposer submits matching claim to Alethia Optimistic Oracle
 	testing.SetRealm(testing.NewUserRealm(proposer))
 	testing.SetOriginSend(chain.NewCoins(chain.NewCoin("ugnot", 1_000_000)))
-	aID := veritas.AssertTruth(cross(cur), claim, 10)
+	aID := alethia.AssertTruth(cross(cur), claim, 10)
 
-	// 5. Link Veritas assertion to market
+	// 5. Link Alethia assertion to market
 	testing.SetRealm(testing.NewUserRealm(creator))
 	testing.SetOriginSend(nil)
 	LinkAssertion(cross(cur), mID, aID)
 
-	// 6. Advance past Veritas liveness window & settle assertion
+	// 6. Advance past Alethia liveness window & settle assertion
 	testing.SkipHeights(10)
-	veritas.SettleAssertion(cross(cur), aID)
+	alethia.SettleAssertion(cross(cur), aID)
 
-	// 7. Finalize market via Veritas GetTruth() and Alice claims total 3 GNOT pool
+	// 7. Finalize market via Alethia GetTruth() and Alice claims total 3 GNOT pool
 	outcome := FinalizeMarket(cross(cur), mID)
 	uassert.True(t, outcome)
 

@@ -1,9 +1,9 @@
-// Package veritas provides shared types, validation, and formatting helpers
-// for the Veritas Optimistic Oracle & Bonded Truth Layer on Gno.land.
+// Package alethia provides shared types, validation, and formatting helpers
+// for the Alethia Optimistic Oracle & Bonded Truth Layer on Gno.land.
 //
 // Other Gno realms can import this pure package to reference Assertion records,
 // validate claim formatting, and build composable truth consumers.
-package veritas
+package alethia
 
 import (
 	"errors"
@@ -47,21 +47,21 @@ const (
 )
 
 var (
-	ErrEmptyClaim        = errors.New("veritas: claim cannot be empty")
-	ErrClaimTooLong      = errors.New("veritas: claim exceeds max length")
-	ErrInvalidLiveness   = errors.New("veritas: liveness blocks out of bounds")
-	ErrInsufficientBond  = errors.New("veritas: bond below minimum requirement")
-	ErrBondMismatch      = errors.New("veritas: dispute bond must equal proposer bond")
-	ErrAssertionNotFound = errors.New("veritas: assertion not found")
-	ErrNotOpen           = errors.New("veritas: assertion is not open")
-	ErrNotDisputed       = errors.New("veritas: assertion is not disputed")
-	ErrAlreadySettled    = errors.New("veritas: assertion already settled")
-	ErrLivenessActive    = errors.New("veritas: liveness window has not expired")
-	ErrLivenessExpired   = errors.New("veritas: liveness window already expired")
-	ErrUnauthorized      = errors.New("veritas: unauthorized caller")
+	ErrEmptyClaim        = errors.New("alethia: claim cannot be empty")
+	ErrClaimTooLong      = errors.New("alethia: claim exceeds max length")
+	ErrInvalidLiveness   = errors.New("alethia: liveness blocks out of bounds")
+	ErrInsufficientBond  = errors.New("alethia: bond below minimum requirement")
+	ErrBondMismatch      = errors.New("alethia: dispute bond must equal proposer bond")
+	ErrAssertionNotFound = errors.New("alethia: assertion not found")
+	ErrNotOpen           = errors.New("alethia: assertion is not open")
+	ErrNotDisputed       = errors.New("alethia: assertion is not disputed")
+	ErrAlreadySettled    = errors.New("alethia: assertion already settled")
+	ErrLivenessActive    = errors.New("alethia: liveness window has not expired")
+	ErrLivenessExpired   = errors.New("alethia: liveness window already expired")
+	ErrUnauthorized      = errors.New("alethia: unauthorized caller")
 )
 
-// Assertion represents a bonded factual claim submitted to the Veritas oracle.
+// Assertion represents a bonded factual claim submitted to the Alethia oracle.
 type Assertion struct {
 	ID             uint64
 	Claim          string
