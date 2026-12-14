@@ -13,6 +13,7 @@ Alethia also ships with **Alethia Markets** (`gno.land/r/g1744jj3ppr2gv0ux5jc7kt
 | Pure Package | `gno.land/p/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia` | Shared `Assertion` & `Status` types, claim/liveness validation, `FormatUgnot` & `OutcomeBadge` helpers |
 | Core Oracle Realm | `gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia` | Bond custody, `AssertTruth`, `DisputeAssertion`, `SettleAssertion`, `ResolveDispute`, `GetTruth(id)`, and `gnoweb` `Render()` dashboard |
 | Consumer Demo Realm | `gno.land/r/g1744jj3ppr2gv0ux5jc7ktrafh4a98w9yank0l7/alethia_market` | Binary prediction market (`CreateMarket`, `BetYes`, `BetNo`, `LinkAssertion`, `FinalizeMarket`, `ClaimPayout`) settled via `alethia.GetTruth()` |
+| Web App (`web/`) | React + TypeScript + Vite | Polymarket-style prediction markets UI, live Optimistic Truth Feed, Interactive Bond Simulator, and Adena Wallet / `gnokey` execution |
 
 ---
 
@@ -56,6 +57,9 @@ gno test -v ./...
 
 # Run local node + gnoweb hot-reload UI
 gnodev -root-dir "$HOME/.gno/gno-src" ./p/alethia ./r/alethia ./r/alethia_market
+
+# Run the Alethia Web App (connects live to Onyx Testnet / Mainnet + Adena Wallet)
+cd web && npm install && npm run dev
 ```
 
 ---
