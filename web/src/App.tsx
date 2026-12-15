@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Briefcase,
   Activity,
   AlertTriangle,
   ArrowRight,
@@ -10,7 +9,6 @@ import {
   Copy,
   ExternalLink,
   Gavel,
-  HelpCircle,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -21,7 +19,6 @@ import {
 import { MarketTerminal } from "./components/MarketTerminal";
 import {
   DEPLOYER_ADDR,
-  ESCROW_PKG,
   MARKET_PKG,
   NETWORKS,
   ORACLE_PKG,
@@ -29,7 +26,6 @@ import {
   buildGnokeyCallCmd,
   connectAdena,
   executeRealmCall,
-  fetchEscrowsSnapshot,
   fetchMarketsSnapshot,
   fetchNetworkStatus,
   fetchOnChainActivity,
@@ -40,18 +36,16 @@ import {
 import type {
   ActivityEvent,
   AssertionItem,
-  EscrowItem,
   MarketItem,
   NetworkKey,
   OracleMetrics,
 } from "./lib/gno";
 
-type TabKey = "markets" | "oracle" | "escrows" | "how" | "devs";
+type TabKey = "markets" | "resolution";
 
 interface ModalState {
-  type: "bet" | "create_market" | "assert" | "link" | "create_escrow" | "link_escrow" | "cli";
+  type: "bet" | "create_market" | "assert" | "link" | "cli";
   market?: MarketItem;
-  escrow?: EscrowItem;
   side?: "YES" | "NO";
   cliCmd?: string;
   cliTitle?: string;
@@ -79,7 +73,6 @@ export function App() {
   });
   const [assertions, setAssertions] = useState<AssertionItem[]>([]);
   const [markets, setMarkets] = useState<MarketItem[]>([]);
-  const [escrows, setEscrows] = useState<EscrowItem[]>([]);
   const [activity, setActivity] = useState<ActivityEvent[]>([]);
   const [selectedMarketId, setSelectedMarketId] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -97,32 +90,21 @@ export function App() {
   const [assertLiveness, setAssertLiveness] = useState<string>("100");
   const [assertBondGnot, setAssertBondGnot] = useState<string>("1");
   const [linkAssertionId, setLinkAssertionId] = useState<string>("1");
-  const [escrowTitle, setEscrowTitle] = useState<string>("");
-  const [escrowClaim, setEscrowClaim] = useState<string>("");
-  const [escrowRecipient, setEscrowRecipient] = useState<string>("");
-  const [escrowAmount, setEscrowAmount] = useState<string>("5");
-  const [escrowDuration, setEscrowDuration] = useState<string>("5000");
   const [submitting, setSubmitting] = useState<boolean>(false);
-
-  // Simulator state in How It Works
-  const [simBond, setSimBond] = useState<number>(5);
-  const [simScenario, setSimScenario] = useState<"undisputed" | "honest_win" | "challenger_win">("undisputed");
 
   const refreshChain = useCallback(async () => {
     setLoading(true);
     try {
-      const [status, oracle, mktList, escrowList, actList] = await Promise.all([
+      const [status, oracle, mktList, actList] = await Promise.all([
         fetchNetworkStatus(network.rpc),
         fetchOracleSnapshot(network.rpc),
         fetchMarketsSnapshot(network.rpc),
-        fetchEscrowsSnapshot(network.rpc),
         fetchOnChainActivity(network.rpc),
       ]);
       setBlockHeight(status.height || oracle.metrics.blockHeight);
       setMetrics(oracle.metrics);
       setAssertions(oracle.assertions);
       setMarkets(mktList);
-      setEscrows(escrowList);
       setActivity(actList);
     } catch (err) {
       setBanner({
@@ -241,7 +223,7 @@ export function App() {
             <div className="brand-logo">A</div>
             <div>
               <div className="brand-title">Alethia</div>
-              <div className="brand-sub">Bonded Truth &amp; Prediction Protocol</div>
+              <div className="brand-sub">Prediction Markets on Gno.land</div>
             </div>
           </div>
 
@@ -249,17 +231,8 @@ export function App() {
             <button className={`nav-tab ${tab === "markets" ? "active" : ""}`} onClick={() => setTab("markets")}>
               <TrendingUp size={15} /> Markets
             </button>
-            <button className={`nav-tab ${tab === "oracle" ? "active" : ""}`} onClick={() => setTab("oracle")}>
-              <ShieldCheck size={15} /> Truth Oracle
-            </button>
-            <button className={`nav-tab ${tab === "escrows" ? "active" : ""}`} onClick={() => setTab("escrows")}>
-              <Briefcase size={15} /> Escrows
-            </button>
-            <button className={`nav-tab ${tab === "how" ? "active" : ""}`} onClick={() => setTab("how")}>
-              <HelpCircle size={15} /> How It Works
-            </button>
-            <button className={`nav-tab ${tab === "devs" ? "active" : ""}`} onClick={() => setTab("devs")}>
-              <Code2 size={15} /> Developers
+            <button className={`nav-tab ${tab === "resolution" ? "active" : ""}`} onClick={() => setTab("resolution")}>
+              <ShieldCheck size={15} /> Resolution &amp; Contracts
             </button>
           </nav>
 
@@ -556,8 +529,8 @@ export function App() {
           </section>
         )}
 
-        {/* TAB 2: TRUTH ORACLE */}
-        {tab === "oracle" && (
+        {/* TAB 2: RESOLUTION & CONTRACTS */}
+        {tab === "resolution" && (
           <section>
             <div className="hero-strip">
               <div>
@@ -740,254 +713,18 @@ export function App() {
               </div>
             )}
 
-            {/* Live On-Chain Activity Tape */}
-            <div className="card" style={{ marginTop: 26 }}>
-              <div className="card-header">
-                <h3 className="card-title">Live On-Chain Activity ({network.chainId})</h3>
-                <span className="badge badge-neutral mono">
-                  {activity.length > 0 ? `${activity.length} recent txs` : "Listening to RPC"}
-                </span>
-              </div>
-              {activity.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>
-                  No recent transactions indexed yet on {network.chainId}. Create a market or place a bet to see live
-                  on-chain events stream here.
-                </p>
-              ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {activity.map((ev, idx) => (
-                    <div key={idx} className="claim-box mono" style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
-                      <span>
-                        <strong style={{ color: "#34d399" }}>{ev.kind}</strong> · {ev.summary}
-                      </span>
-                      <span style={{ color: "var(--text-dim)", whiteSpace: "nowrap" }}>
-                        #{ev.height} · {ev.txHash.slice(0, 10)}...
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* TAB 3: ESCROWS */}
-        {tab === "escrows" && (
-          <section>
-            <div className="hero-strip">
-              <div>
-                <h1 className="hero-title">Milestone &amp; Bounty Escrows</h1>
-                <p className="hero-desc">
-                  Lock GNOT for a contributor milestone or security bug bounty. Once the deliverable claim settles as{" "}
-                  <strong>TRUE</strong> on Alethia, funds release automatically—zero multisig bottleneck.
-                </p>
-              </div>
-              <div style={{ display: "flex", gap: 10 }}>
-                <button className="btn" onClick={refreshChain} disabled={loading}>
-                  <RefreshCw size={14} /> Refresh
-                </button>
-                <button className="btn btn-primary" onClick={() => setModal({ type: "create_escrow" })}>
-                  <Plus size={15} /> Create Escrow
-                </button>
-              </div>
-            </div>
-
-            {escrows.length === 0 ? (
-              <div className="card" style={{ alignItems: "center", textAlign: "center", padding: "48px 24px" }}>
-                <Briefcase size={34} color="#10b981" />
-                <h3 style={{ margin: 0 }}>No escrows on {network.label} yet</h3>
-                <p style={{ margin: 0, color: "var(--text-muted)", maxWidth: 460, fontSize: 14 }}>
-                  Lock GNOT for a DAO deliverable or bug bounty. When the recipient submits proof on Alethia and the
-                  challenge window passes, anyone can release the escrow.
-                </p>
-                <button className="btn btn-primary" onClick={() => setModal({ type: "create_escrow" })}>
-                  <Plus size={15} /> Lock First Bounty Escrow
-                </button>
-              </div>
-            ) : (
-              <div className="cards-grid">
-                {escrows.map((e) => (
-                  <article className="card" key={e.id}>
-                    <div className="card-header">
-                      <span
-                        className={`badge ${
-                          e.status === "RELEASED"
-                            ? "badge-true"
-                            : e.status === "LOCKED"
-                            ? "badge-open"
-                            : "badge-false"
-                        }`}
-                      >
-                        {e.status}
-                      </span>
-                      <span className="mono" style={{ fontSize: 12, color: "var(--text-dim)" }}>
-                        Escrow #{e.id} · {e.amountDisplay}
-                      </span>
-                    </div>
-                    <h3 className="card-title">{e.title}</h3>
-                    <div className="meta-row mono">
-                      <span>Recipient: {shortenAddr(e.recipient)}</span>
-                      <span>Deadline: #{e.deadlineHeight}</span>
-                    </div>
-                    <div className="card-actions">
-                      {e.status === "LOCKED" && (
-                        <>
-                          <button
-                            className="btn btn-indigo"
-                            onClick={() => setModal({ type: "link_escrow", escrow: e })}
-                          >
-                            Link Assertion
-                          </button>
-                          <button
-                            className="btn btn-primary"
-                            onClick={() =>
-                              runOrShowCli({
-                                title: `Release Escrow #${e.id}`,
-                                pkgPath: ESCROW_PKG,
-                                func: "ReleaseEscrow",
-                                args: [String(e.id)],
-                              })
-                            }
-                          >
-                            Release Funds
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* TAB 4: HOW IT WORKS + BOND SIMULATOR */}
-        {tab === "how" && (
-          <section>
-            <div className="hero-strip">
-              <div>
-                <h1 className="hero-title">How Alethia Works</h1>
-                <p className="hero-desc">
-                  Truth is enforced by economic incentives: lying costs your bond, while challenging a lie earns 2×.
-                </p>
-              </div>
-            </div>
-
-            <div className="steps-grid">
-              <div className="card">
-                <span className="badge badge-open">Step 1 · Propose</span>
-                <h3 className="card-title">Lock a GNOT Bond</h3>
-                <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 13, lineHeight: 1.55 }}>
-                  Anyone posts a real-world claim (e.g. &ldquo;BTC closed above $100k&rdquo;) and locks at least{" "}
-                  <strong className="mono">{metrics.minBond}</strong> as collateral.
-                </p>
-              </div>
-              <div className="card">
-                <span className="badge badge-neutral">Step 2 · Challenge Window</span>
-                <h3 className="card-title">Wait or Dispute</h3>
-                <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 13, lineHeight: 1.55 }}>
-                  If nobody disputes during the liveness window, it settles as <strong>TRUE</strong> and the proposer
-                  gets their bond back. If someone spots a lie, they match the bond to freeze and dispute it.
-                </p>
-              </div>
-              <div className="card">
-                <span className="badge badge-true">Step 3 · Settle &amp; Pay</span>
-                <h3 className="card-title">Winner Takes 2×</h3>
-                <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 13, lineHeight: 1.55 }}>
-                  On dispute, the arbiter resolves TRUE or FALSE—the honest party wins <strong>both bonds</strong>.
-                  Consumer apps like <strong>Alethia Markets</strong> read <code className="mono">GetTruth(id)</code>{" "}
-                  to pay out winners automatically.
-                </p>
-              </div>
-            </div>
-
-            <div className="card">
-              <div className="card-header">
-                <h3 className="card-title">Interactive Bond Payoff Simulator</h3>
-                <span className="badge badge-neutral mono">Bond: {simBond} GNOT</span>
-              </div>
-
-              <div className="field" style={{ marginBottom: 8 }}>
-                <label>Proposer Bond Size: {simBond} GNOT</label>
-                <input
-                  type="range"
-                  min={1}
-                  max={50}
-                  value={simBond}
-                  onChange={(e) => setSimBond(Number(e.target.value))}
-                  style={{ width: "100%" }}
-                />
-              </div>
-
-              <div className="filters" style={{ marginBottom: 8 }}>
-                <button
-                  className={`filter-pill ${simScenario === "undisputed" ? "active" : ""}`}
-                  onClick={() => setSimScenario("undisputed")}
-                >
-                  Undisputed (Normal Case)
-                </button>
-                <button
-                  className={`filter-pill ${simScenario === "honest_win" ? "active" : ""}`}
-                  onClick={() => setSimScenario("honest_win")}
-                >
-                  Disputed — Proposer Was Honest
-                </button>
-                <button
-                  className={`filter-pill ${simScenario === "challenger_win" ? "active" : ""}`}
-                  onClick={() => setSimScenario("challenger_win")}
-                >
-                  Disputed — Proposer Lied
-                </button>
-              </div>
-
-              <div className="claim-box mono" style={{ fontSize: 13, color: "var(--text)" }}>
-                {simScenario === "undisputed" && (
-                  <>
-                    Outcome: <span style={{ color: "#34d399" }}>TRUE</span> · Proposer receives{" "}
-                    <strong>{simBond} GNOT</strong> back (net 0 cost).
-                  </>
-                )}
-                {simScenario === "honest_win" && (
-                  <>
-                    Outcome: <span style={{ color: "#34d399" }}>TRUE</span> · Honest Proposer wins{" "}
-                    <strong>{simBond * 2} GNOT</strong> (+{simBond} GNOT profit) · False Challenger loses{" "}
-                    <span style={{ color: "#fb7185" }}>-{simBond} GNOT</span>.
-                  </>
-                )}
-                {simScenario === "challenger_win" && (
-                  <>
-                    Outcome: <span style={{ color: "#fb7185" }}>FALSE</span> · Honest Challenger wins{" "}
-                    <strong>{simBond * 2} GNOT</strong> (+{simBond} GNOT profit) · Lying Proposer loses{" "}
-                    <span style={{ color: "#fb7185" }}>-{simBond} GNOT</span>.
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* TAB 4: DEVELOPERS */}
-        {tab === "devs" && (
-          <section>
-            <div className="hero-strip">
-              <div>
-                <h1 className="hero-title">Build on Alethia</h1>
-                <p className="hero-desc">
-                  Import Alethia into any Gno.land realm (prediction markets, DAO bounties, insurance vaults) in one
-                  line of Go.
-                </p>
-              </div>
-            </div>
-
-            <div className="cards-grid">
+            {/* Deployed Contracts & Integration (for Judges & Builders) */}
+            <div className="cards-grid" style={{ marginTop: 26 }}>
               <div className="card">
                 <div className="card-header">
-                  <h3 className="card-title">1-Line Realm Integration</h3>
+                  <h3 className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <Code2 size={16} /> 1-Line Oracle Query
+                  </h3>
                   <button
                     className="btn btn-sm"
                     onClick={() =>
                       copyText(
-                        `import "${ORACLE_PKG}"\n\nsettled, outcome := alethia.GetTruth(assertionID)\nif settled && outcome {\n    // Release escrow or settle market\n}`
+                        `import "${ORACLE_PKG}"\n\nsettled, outcome := alethia.GetTruth(assertionID)`
                       )
                     }
                   >
@@ -996,14 +733,11 @@ export function App() {
                 </div>
                 <pre className="code-block">{`import "${ORACLE_PKG}"
 
-settled, outcome := alethia.GetTruth(assertionID)
-if settled && outcome {
-    // Release escrow or settle market
-}`}</pre>
+settled, outcome := alethia.GetTruth(assertionID)`}</pre>
               </div>
 
               <div className="card">
-                <h3 className="card-title">Live Deployments ({network.chainId})</h3>
+                <h3 className="card-title">Live Contracts ({network.chainId})</h3>
                 <div className="claim-box mono">
                   <div style={{ marginBottom: 8 }}>
                     <strong>Pure Package:</strong> {PURE_PKG}
@@ -1011,11 +745,8 @@ if settled && outcome {
                   <div style={{ marginBottom: 8 }}>
                     <strong>Oracle Realm:</strong> {ORACLE_PKG}
                   </div>
-                  <div style={{ marginBottom: 8 }}>
-                    <strong>Markets Realm:</strong> {MARKET_PKG}
-                  </div>
                   <div>
-                    <strong>Escrow Realm:</strong> {ESCROW_PKG}
+                    <strong>Markets Realm:</strong> {MARKET_PKG}
                   </div>
                 </div>
                 <div className="card-actions">
@@ -1034,14 +765,6 @@ if settled && outcome {
                     rel="noreferrer"
                   >
                     Markets gnoweb <ArrowRight size={13} />
-                  </a>
-                  <a
-                    className="btn"
-                    href={`${network.gnoweb}/r/${DEPLOYER_ADDR}/alethia_escrow`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Escrow gnoweb <ArrowRight size={13} />
                   </a>
                 </div>
               </div>
@@ -1236,112 +959,6 @@ if settled && outcome {
                       pkgPath: MARKET_PKG,
                       func: "LinkAssertion",
                       args: [String(modal.market!.id), linkAssertionId],
-                    })
-                  }
-                >
-                  Link Assertion
-                </button>
-              </>
-            )}
-
-            {modal.type === "create_escrow" && (
-              <>
-                <div className="modal-header">
-                  <h3 className="modal-title">Create Milestone / Bounty Escrow</h3>
-                  <button className="btn btn-sm" onClick={() => setModal(null)}>
-                    <X size={14} />
-                  </button>
-                </div>
-                <div className="field">
-                  <label>Bounty / Milestone Title</label>
-                  <input
-                    className="input"
-                    placeholder="e.g. Ship Gno Wallet Integration PR"
-                    value={escrowTitle}
-                    onChange={(e) => setEscrowTitle(e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label>Canonical Oracle Claim</label>
-                  <input
-                    className="input"
-                    placeholder="e.g. Contributor merged Gno Wallet PR #12"
-                    value={escrowClaim}
-                    onChange={(e) => setEscrowClaim(e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label>Recipient Address (g1...)</label>
-                  <input
-                    className="input mono"
-                    placeholder="g1..."
-                    value={escrowRecipient}
-                    onChange={(e) => setEscrowRecipient(e.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label>Escrow Amount (GNOT) &amp; Duration (Blocks)</label>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                    <input
-                      className="input mono"
-                      type="number"
-                      step="0.5"
-                      value={escrowAmount}
-                      onChange={(e) => setEscrowAmount(e.target.value)}
-                    />
-                    <input
-                      className="input mono"
-                      type="number"
-                      value={escrowDuration}
-                      onChange={(e) => setEscrowDuration(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <button
-                  className="btn btn-primary"
-                  style={{ width: "100%" }}
-                  disabled={!escrowTitle.trim() || !escrowClaim.trim() || !escrowRecipient.trim()}
-                  onClick={() =>
-                    runOrShowCli({
-                      title: `Lock ${escrowAmount} GNOT Escrow`,
-                      pkgPath: ESCROW_PKG,
-                      func: "CreateEscrow",
-                      args: [escrowTitle.trim(), escrowClaim.trim(), escrowRecipient.trim(), escrowDuration || "5000"],
-                      sendUgnot: Math.round(parseFloat(escrowAmount || "1") * 1_000_000),
-                    })
-                  }
-                >
-                  Lock Bounty Escrow
-                </button>
-              </>
-            )}
-
-            {modal.type === "link_escrow" && modal.escrow && (
-              <>
-                <div className="modal-header">
-                  <h3 className="modal-title">Link Alethia Assertion to Escrow #{modal.escrow.id}</h3>
-                  <button className="btn btn-sm" onClick={() => setModal(null)}>
-                    <X size={14} />
-                  </button>
-                </div>
-                <div className="field">
-                  <label>Alethia Assertion ID</label>
-                  <input
-                    className="input mono"
-                    type="number"
-                    value={linkAssertionId}
-                    onChange={(e) => setLinkAssertionId(e.target.value)}
-                  />
-                </div>
-                <button
-                  className="btn btn-indigo"
-                  style={{ width: "100%" }}
-                  onClick={() =>
-                    runOrShowCli({
-                      title: `Link Assertion #${linkAssertionId} to Escrow #${modal.escrow!.id}`,
-                      pkgPath: ESCROW_PKG,
-                      func: "LinkAssertion",
-                      args: [String(modal.escrow!.id), linkAssertionId],
                     })
                   }
                 >
