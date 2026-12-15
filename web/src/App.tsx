@@ -1035,6 +1035,14 @@ if settled && outcome {
                   >
                     Markets gnoweb <ArrowRight size={13} />
                   </a>
+                  <a
+                    className="btn"
+                    href={`${network.gnoweb}/r/${DEPLOYER_ADDR}/alethia_escrow`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Escrow gnoweb <ArrowRight size={13} />
+                  </a>
                 </div>
               </div>
             </div>

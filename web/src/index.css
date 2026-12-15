@@ -123,16 +123,17 @@ body::before {
 .nav-tab {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   border: none;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
-  padding: 8px 14px;
+  padding: 7px 11px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -396,6 +397,8 @@ body::before {
   padding: 10px 12px;
   font-size: 12px;
   color: var(--text-muted);
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 /* Probability Bar */
