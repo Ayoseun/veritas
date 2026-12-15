@@ -339,3 +339,97 @@ export function buildGnokeyCallCmd(params: {
   const sendFlag = params.sendUgnot && params.sendUgnot > 0 ? `--send "${params.sendUgnot}ugnot" ` : "";
   return `gnokey maketx call --pkgpath "${params.pkgPath}" --func "${params.func}" ${argsFlags} ${sendFlag}--gas-fee 1000000ugnot --gas-wanted 5000000 --broadcast --chainid "${params.network.chainId}" --remote "${params.network.rpc}" ayoseun`;
 }
+
+export const ESCROW_PKG = `gno.land/r/${DEPLOYER_ADDR}/alethia_escrow`;
+
+export interface EscrowItem {
+  id: number;
+  status: "LOCKED" | "RELEASED" | "REFUNDED" | "EXPIRED";
+  title: string;
+  amountDisplay: string;
+  amountUgnot: number;
+  recipient: string;
+  deadlineHeight: number;
+}
+
+export interface ActivityEvent {
+  height: number;
+  txHash: string;
+  kind: string;
+  summary: string;
+}
+
+export async function fetchEscrowsSnapshot(rpcUrl: string): Promise<EscrowItem[]> {
+  try {
+    const md = await queryRender(rpcUrl, ESCROW_PKG, "");
+    const items: EscrowItem[] = [];
+    const rowRe = /\|\s*#(\d+)\s*\|\s*\*\*([^*]+)\*\*\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*`([^`]+)`\s*\|\s*#(\d+)\s*\|/g;
+    let match: RegExpExecArray | null;
+    while ((match = rowRe.exec(md)) !== null) {
+      const amountDisplay = match[4].trim();
+      items.push({
+        id: Number(match[1]),
+        status: match[2].trim() as EscrowItem["status"],
+        title: match[3].trim(),
+        amountDisplay,
+        amountUgnot: parseGnotToUgnot(amountDisplay),
+        recipient: match[5].trim(),
+        deadlineHeight: Number(match[6]),
+      });
+    }
+    return items;
+  } catch {
+    // Gracefully return empty if alethia_escrow is not yet deployed on this network
+    return [];
+  }
+}
+
+export async function fetchOnChainActivity(rpcUrl: string): Promise<ActivityEvent[]> {
+  const events: ActivityEvent[] = [];
+  const queries = [
+    `tx.pkg_path='${ORACLE_PKG}'`,
+    `tx.pkg_path='${MARKET_PKG}'`,
+    `tx.pkg_path='${ESCROW_PKG}'`,
+  ];
+
+  await Promise.all(
+    queries.map(async (q) => {
+      try {
+        const res = await fetch(rpcUrl.replace(/\/$/, ""), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: Date.now(),
+            method: "tx_search",
+            params: { query: q, prove: false, page: "1", per_page: "10", order_by: "desc" },
+          }),
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const txs = json?.result?.txs;
+        if (!Array.isArray(txs)) return;
+        for (const tx of txs) {
+          const height = Number(tx?.height ?? 0);
+          const hash = String(tx?.hash ?? "");
+          const evs = tx?.tx_result?.events;
+          if (Array.isArray(evs) && evs.length > 0) {
+            for (const ev of evs) {
+              const type = String(ev?.type ?? "Tx");
+              const attrs = Array.isArray(ev?.attrs)
+                ? ev.attrs.map((a: { key?: string; value?: string }) => `${a.key}=${a.value}`).join(" · ")
+                : "";
+              events.push({ height, txHash: hash, kind: type, summary: attrs || type });
+            }
+          } else {
+            events.push({ height, txHash: hash, kind: "PackageTx", summary: q });
+          }
+        }
+      } catch {
+        // Ignore if tx_search is disabled on public RPC
+      }
+    })
+  );
+
+  return events.sort((a, b) => b.height - a.height).slice(0, 12);
+}
